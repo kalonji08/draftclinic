@@ -1,0 +1,114 @@
+---
+import { categories } from '../data/categories';
+import { getCollection } from 'astro:content';
+import ThemeToggle from './ThemeToggle.tsx';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const allPrompts = await getCollection('prompts');
+
+const counts = categories.map((cat) => ({
+  ...cat,
+  count: allPrompts.filter((p) => p.data.category === cat.slug).length,
+}));
+---
+
+<!-- Mobile toggle -->
+<button
+  id="sidebar-toggle"
+  class="lg:hidden fixed top-4 left-4 z-50 p-2.5 rounded-lg shadow-lg"
+  style="background: var(--color-text); color: var(--color-bg);"
+  aria-label="Open menu"
+>
+  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+  </svg>
+</button>
+
+<div id="sidebar-overlay" class="hidden lg:hidden fixed inset-0 bg-black/50 z-40"></div>
+
+<aside
+  id="sidebar"
+  class="fixed top-0 left-0 h-full w-64 z-50 flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-200"
+  style="background: var(--color-sidebar-bg);"
+>
+  <!-- Logo -->
+  <div class="px-6 py-6 border-b border-white/8">
+    <a href="/" class="block">
+      <span class="font-heading text-2xl text-white">
+        DraftClinic
+      </span>
+      <span class="block text-[11px] text-white/35 mt-0.5 tracking-widest uppercase font-sans">Prompts & Tools</span>
+    </a>
+    <button id="sidebar-close" class="lg:hidden absolute top-5 right-4 text-white/40 hover:text-white">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Nav -->
+  <nav class="flex-1 overflow-y-auto sidebar-scroll px-4 py-6">
+    <div class="mb-8 space-y-0.5">
+      <a
+        href="/"
+        class:list={[
+          'flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-colors',
+          currentPath === '/'
+            ? 'bg-white/8 text-white'
+            : 'text-white/50 hover:text-white/80 hover:bg-white/5',
+        ]}
+      >
+        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        Home
+      </a>
+      <a
+        href="/prompts"
+        class:list={[
+          'flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-colors',
+          currentPath.startsWith('/prompts')
+            ? 'bg-white/8 text-white'
+            : 'text-white/50 hover:text-white/80 hover:bg-white/5',
+        ]}
+      >
+        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+        </svg>
+        All Prompts
+        <span class="ml-auto text-[11px] text-white/25 tabular-nums">{allPrompts.length}</span>
+      </a>
+    </div>
+
+    <!-- Categories -->
+    <div>
+      <h3 class="px-3 text-[10px] font-semibold uppercase tracking-[0.15em] text-white/25 mb-3">Categories</h3>
+      <div class="space-y-0.5">
+        {counts.map((cat) => (
+          <a
+            href={`/category/${cat.slug}`}
+            class:list={[
+              'flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] transition-colors group',
+              currentPath === `/category/${cat.slug}/` || currentPath === `/category/${cat.slug}`
+                ? 'bg-white/8 text-white font-medium'
+                : 'text-white/50 hover:text-white/80 hover:bg-white/5',
+            ]}
+          >
+            <span class="w-2 h-2 rounded-sm flex-shrink-0" style={`background-color: ${cat.color};`} />
+            {cat.name}
+            <span class="ml-auto text-[11px] text-white/20 group-hover:text-white/35 tabular-nums">{cat.count}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </nav>
+
+  <!-- Bottom: theme toggle -->
+  <div class="px-4 pb-4">
+    <ThemeToggle client:idle />
+  </div>
+</aside>

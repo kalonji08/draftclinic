@@ -1,0 +1,31 @@
+---
+const currentPath = Astro.url.pathname;
+---
+
+<header class="border-b border-gray-200 bg-white sticky top-0 z-50">
+  <nav class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+    <a href="/" class="text-xl font-bold text-gray-900 tracking-tight">
+      Draft<span class="text-primary">Clinic</span>
+    </a>
+    <div class="flex items-center gap-6">
+      <a
+        href="/prompts"
+        class:list={[
+          'text-sm font-medium transition-colors',
+          currentPath.startsWith('/prompts') ? 'text-primary' : 'text-gray-600 hover:text-gray-900',
+        ]}
+      >
+        Browse Prompts
+      </a>
+      <a
+        href="/category/studying"
+        class:list={[
+          'text-sm font-medium transition-colors hidden sm:inline',
+          currentPath.startsWith('/category') ? 'text-primary' : 'text-gray-600 hover:text-gray-900',
+        ]}
+      >
+        Categories
+      </a>
+    </div>
+  </nav>
+</header>

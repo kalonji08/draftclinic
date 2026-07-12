@@ -1,0 +1,106 @@
+---
+import '../styles/global.css';
+import Sidebar from '../components/Sidebar.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  fullWidth?: boolean;
+  ogImage?: string;
+  type?: 'website' | 'article';
+}
+
+const {
+  title,
+  description = 'AI prompts and productivity tools to help you study, write, code, and work smarter.',
+  fullWidth = false,
+  ogImage = '/images/pexels-andy-barbour-6684600.jpg',
+  type = 'website',
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ogImageURL = new URL(ogImage, Astro.site);
+const currentPath = Astro.url.pathname;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL.href} />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonicalURL.href} />
+    <meta property="og:image" content={ogImageURL.href} />
+    <meta property="og:site_name" content="DraftClinic" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL.href} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <title>{title}</title>
+
+    <!-- JSON-LD -->
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'DraftClinic',
+      url: Astro.site?.href,
+      description: 'AI prompts and productivity tools to help you study, write, code, and work smarter.',
+    })} />
+
+    <!-- Prevent flash: apply theme before render -->
+    <script is:inline>
+      (function() {
+        const stored = localStorage.getItem('theme');
+        if (stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen font-sans" style="background: var(--color-bg); color: var(--color-text);">
+    <div class="flex min-h-screen">
+      <Sidebar currentPath={currentPath} />
+
+      <div class="flex-1 ml-0 lg:ml-64">
+        <main class={fullWidth ? '' : 'pt-14 lg:pt-0'}>
+          <slot />
+        </main>
+        <footer class="py-8 px-6 text-center text-sm" style="color: var(--color-text-muted); border-top: 1px solid var(--color-border);">
+          &copy; {new Date().getFullYear()} DraftClinic
+        </footer>
+      </div>
+    </div>
+
+    <script>
+      const toggle = document.getElementById('sidebar-toggle');
+      const close = document.getElementById('sidebar-close');
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+
+      function openSidebar() {
+        sidebar?.classList.remove('-translate-x-full');
+        overlay?.classList.remove('hidden');
+      }
+      function closeSidebar() {
+        sidebar?.classList.add('-translate-x-full');
+        overlay?.classList.add('hidden');
+      }
+
+      toggle?.addEventListener('click', openSidebar);
+      close?.addEventListener('click', closeSidebar);
+      overlay?.addEventListener('click', closeSidebar);
+    </script>
+  </body>
+</html>

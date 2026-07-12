@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import SearchBar from '../../components/SearchBar.tsx';
+import PromptCard from '../../components/PromptCard.astro';
+import CategoryNav from '../../components/CategoryNav.astro';
+import { getCollection } from 'astro:content';
+
+const allPrompts = await getCollection('prompts');
+const searchData = allPrompts.map((p) => ({
+  slug: p.id, title: p.data.title, description: p.data.description, category: p.data.category, tags: p.data.tags,
+}));
+---
+
+<Base title="Browse Prompts - DraftClinic">
+  <div class="max-w-4xl mx-auto px-6 py-10">
+    <h1 class="font-heading text-3xl " style="color: var(--color-text);">All Prompts</h1>
+    <p class="text-sm mt-1 mb-8" style="color: var(--color-text-muted);">Browse and search our full library.</p>
+
+    <div class="mb-8">
+      <SearchBar client:visible prompts={searchData} variant="default" />
+    </div>
+
+    <div class="mb-8">
+      <CategoryNav />
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {allPrompts.map((prompt) => (
+        <PromptCard slug={prompt.id} title={prompt.data.title} description={prompt.data.description} category={prompt.data.category} tags={prompt.data.tags} />
+      ))}
+    </div>
+
+    {allPrompts.length === 0 && (
+      <div class="text-center py-20" style="color: var(--color-text-muted);">
+        <p>No prompts yet.</p>
+      </div>
+    )}
+  </div>
+</Base>

@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* ---------- light (default) ---------- */
+:root {
+  --color-bg: #FAF7F2;
+  --color-bg-card: #FFFFFF;
+  --color-bg-elevated: #F0ECE5;
+  --color-text: #1A1714;
+  --color-text-secondary: #6B6560;
+  --color-text-muted: #9B9590;
+  --color-border: #E5DFD8;
+  --color-accent: #C96442;
+  --color-accent-hover: #A84F32;
+  --color-sidebar-bg: #1A1714;
+  --color-hero-overlay: rgba(26, 23, 20, 0.82);
+}
+
+/* ---------- dark ---------- */
+.dark {
+  --color-bg: #1A1714;
+  --color-bg-card: #252220;
+  --color-bg-elevated: #302C28;
+  --color-text: #E8E2DC;
+  --color-text-secondary: #A09A94;
+  --color-text-muted: #6B6560;
+  --color-border: #352F2A;
+  --color-accent: #DA7756;
+  --color-accent-hover: #E89070;
+  --color-sidebar-bg: #141210;
+  --color-hero-overlay: rgba(20, 18, 16, 0.88);
+}
+
+/* ---------- utility classes ---------- */
+.font-heading { font-family: var(--font-heading); }
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sidebar-scroll::-webkit-scrollbar { width: 4px; }
+.sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 2px; }
+
+/* prose overrides for dark mode */
+.dark .prose { --tw-prose-body: #C8C2BC; --tw-prose-headings: #E8E2DC; --tw-prose-bold: #E8E2DC; --tw-prose-code: #E8E2DC; }

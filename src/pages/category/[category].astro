@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import PromptCard from '../../components/PromptCard.astro';
+import CategoryNav from '../../components/CategoryNav.astro';
+import { getCollection } from 'astro:content';
+import { categories, getCategoryBySlug } from '../../data/categories';
+
+export function getStaticPaths() {
+  return categories.map((cat) => ({ params: { category: cat.slug } }));
+}
+
+const { category: slug } = Astro.params;
+const category = getCategoryBySlug(slug);
+const filtered = (await getCollection('prompts')).filter((p) => p.data.category === slug);
+---
+
+<Base title={`${category?.name ?? slug} Prompts - DraftClinic`} description={category?.description}>
+  <div class="max-w-4xl mx-auto px-6 py-10">
+    <div class="flex items-center gap-2.5 mb-1">
+      {category && <span class="w-2.5 h-2.5 rounded-sm" style={`background-color: ${category.color};`} />}
+      <h1 class="font-heading text-3xl " style="color: var(--color-text);">{category?.name ?? slug}</h1>
+    </div>
+    {category?.description && <p class="text-sm mb-8" style="color: var(--color-text-muted);">{category.description}</p>}
+
+    <div class="mb-8"><CategoryNav activeCategory={slug} /></div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {filtered.map((p) => (
+        <PromptCard slug={p.id} title={p.data.title} description={p.data.description} category={p.data.category} tags={p.data.tags} />
+      ))}
+    </div>
+
+    {filtered.length === 0 && (
+      <div class="text-center py-20" style="color: var(--color-text-muted);">
+        <p>No prompts in this category yet.</p>
+        <a href="/prompts" class="mt-2 inline-block text-sm" style="color: var(--color-accent);">Browse all</a>
+      </div>
+    )}
+  </div>
+</Base>

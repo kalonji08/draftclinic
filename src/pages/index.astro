@@ -1,0 +1,119 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import SearchBar from '../components/SearchBar.tsx';
+import PromptCard from '../components/PromptCard.astro';
+import { categories } from '../data/categories';
+import { getCollection } from 'astro:content';
+
+import heroImg from '../images/pexels-andy-barbour-6684600.jpg';
+import studyingImg from '../images/pexels-gera-cejas-3616330-37762503.jpg';
+import writingImg from '../images/pexels-gera-cejas-3616330-37762581.jpg';
+import ctaImg from '../images/pexels-william-fortunato-6140610.jpg';
+
+const categoryImages = [heroImg, studyingImg, writingImg, ctaImg];
+
+const allPrompts = await getCollection('prompts');
+const searchData = allPrompts.map((p) => ({
+  slug: p.id,
+  title: p.data.title,
+  description: p.data.description,
+  category: p.data.category,
+  tags: p.data.tags,
+}));
+const recentPrompts = allPrompts.slice(0, 6);
+---
+
+<Base title="DraftClinic - AI Prompts & Productivity Tools" fullWidth>
+  <!-- Hero -->
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0">
+      <Image src={heroImg} alt="Student working at a desk" width={1600} class="w-full h-full object-cover" loading="eager" />
+      <div class="absolute inset-0" style="background: var(--color-hero-overlay);" />
+    </div>
+
+    <div class="relative max-w-4xl mx-auto px-6 py-20 sm:py-28">
+      <p class="text-[11px] font-semibold uppercase tracking-[0.2em] mb-5" style="color: var(--color-accent);">Curated AI Prompts</p>
+      <h1 class="font-heading text-4xl sm:text-5xl lg:text-[3.5rem] text-white leading-[1.1] ">
+        Draft better.<br />
+        Learn faster.
+      </h1>
+      <p class="mt-5 text-[15px] text-white/50 max-w-md leading-relaxed">
+        A library of tested prompts for studying, writing, coding, and getting things done. Copy, paste, go.
+      </p>
+
+      <div class="mt-8">
+        <SearchBar client:visible prompts={searchData} variant="hero" />
+      </div>
+
+      <div class="mt-10 flex flex-wrap items-center gap-4 sm:gap-8 text-white/30 text-[13px]">
+        <div><span class="text-white/70 font-medium">{allPrompts.length}</span> prompts</div>
+        <div><span class="text-white/70 font-medium">{categories.length}</span> categories</div>
+        <div><span class="text-white/70 font-medium">Free</span> forever</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="max-w-4xl mx-auto px-6 py-16">
+    <h2 class="font-heading text-2xl  mb-1" style="color: var(--color-text);">Browse by category</h2>
+    <p class="text-sm mb-8" style="color: var(--color-text-muted);">Find prompts for what you need.</p>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {categories.map((cat, i) => (
+        <a href={`/category/${cat.slug}`} class="group relative rounded-lg overflow-hidden h-44 block">
+          <Image src={categoryImages[i]} alt={cat.name} width={800} class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+          <div class="absolute bottom-0 left-0 right-0 p-5">
+            <div class="flex items-center gap-2 mb-0.5">
+              <span class="w-1.5 h-1.5 rounded-sm" style={`background-color: ${cat.color};`} />
+              <h3 class="text-white font-medium text-[15px]">{cat.name}</h3>
+            </div>
+            <p class="text-white/50 text-[13px]">{cat.description}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Recent Prompts -->
+  {recentPrompts.length > 0 && (
+    <section class="max-w-4xl mx-auto px-6 pb-20">
+      <div class="flex items-end justify-between mb-8">
+        <div>
+          <h2 class="font-heading text-2xl " style="color: var(--color-text);">Latest prompts</h2>
+          <p class="text-sm mt-0.5" style="color: var(--color-text-muted);">Ready to copy and use.</p>
+        </div>
+        <a href="/prompts" class="text-[13px] font-medium flex items-center gap-1 transition-colors" style="color: var(--color-accent);">
+          View all
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+          </svg>
+        </a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {recentPrompts.map((prompt) => (
+          <PromptCard slug={prompt.id} title={prompt.data.title} description={prompt.data.description} category={prompt.data.category} tags={prompt.data.tags} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- Bottom CTA -->
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0">
+      <Image src={ctaImg} alt="Person working productively" width={1600} class="w-full h-full object-cover" loading="lazy" />
+      <div class="absolute inset-0" style="background: var(--color-hero-overlay);" />
+    </div>
+    <div class="relative max-w-4xl mx-auto px-6 py-16 text-center">
+      <h2 class="font-heading text-2xl sm:text-3xl text-white ">Ready to work smarter?</h2>
+      <p class="text-white/40 mt-3 max-w-sm mx-auto text-[14px]">Browse our growing library of curated prompts.</p>
+      <a href="/prompts" class="inline-flex items-center gap-2 mt-6 px-5 py-2.5 text-white text-sm font-medium rounded-lg transition-colors" style="background: var(--color-accent);">
+        Browse All Prompts
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+        </svg>
+      </a>
+    </div>
+  </section>
+</Base>
